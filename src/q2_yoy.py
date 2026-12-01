@@ -113,7 +113,7 @@ def yoy_table(rows: pd.DataFrame) -> pd.DataFrame:
     table["rank"] = table["yoy_change_pct"].rank(ascending=False, method="min")
     cols = keys + ["avg_daily_68", "avg_daily_69", "abs_change", "yoy_change_pct",
                    "coverage_68", "coverage_69", "rank"]
-    return table[cols].sort_values("rank", na_position="last").reset_index(drop=True)
+    return table[cols].sort_values(["rank", "service"], na_position="last").reset_index(drop=True)
 
 
 def run_scenarios(rows: pd.DataFrame, codes: tuple[str, ...] = tuple(SCENARIOS)) -> pd.DataFrame:
