@@ -74,3 +74,54 @@ def test_stopped_reporting_is_not_a_100pct_drop(clean_df):
     table = call_or_skip(q2_yoy.yoy_table, q2_yoy.apply_scenario(q2_yoy.select_rows(clean_df), "S2"))
     row = table.set_index("service").loc["รถหมวด 3"]
     assert np.isnan(row["yoy_change_pct"])
+
+
+# --- S3 (main scenario): long zero runs removed + paired days ------------------------------
+
+def _toy_rows():
+    """Two services, 3 days per year. 'a' misses day 2 in 2569; 'b' has a 7-day-run zero in 2568."""
+    dates = list(pd.date_range("2025-01-01", periods=3)) + list(pd.date_range("2026-01-01", periods=3))
+    return pd.DataFrame({
+        "date": dates * 2,
+        "service": ["a"] * 6 + ["b"] * 6,
+        "purpose": "intercity", "mode": "road",
+        "year_be": ([2568] * 3 + [2569] * 3) * 2,
+        "value": [100.0, 400.0, 100.0, 110.0, np.nan, 110.0,
+                  0.0, 200.0, 200.0, 220.0, 220.0, 220.0],
+        "zero_long_run": [False] * 6 + [True, False, False, False, False, False],
+    })
+
+
+def test_s3_keeps_only_days_valid_in_both_years():
+    out = q2_yoy.apply_scenario(_toy_rows(), "S3")
+    md = out.assign(md=out["date"].dt.strftime("%m-%d")).groupby(["service", "year_be"])["md"].agg(frozenset)
+    assert md[("a", 2568)] == md[("a", 2569)] == frozenset({"01-01", "01-03"})
+    assert md[("b", 2568)] == md[("b", 2569)] == frozenset({"01-02", "01-03"})
+
+
+def test_s3_yoy_uses_paired_days_only():
+    t = q2_yoy.yoy_table(q2_yoy.apply_scenario(_toy_rows(), "S3")).set_index("service")
+    # a: the 400 on 2 Jan 2568 has no 2569 partner, so it must not inflate the 2568 average
+    assert np.isclose(t.loc["a", "avg_daily_68"], 100) and np.isclose(t.loc["a", "yoy_change_pct"], 10)
+    # b: the stopped-reporting zero is dropped together with its 2569 partner day
+    assert np.isclose(t.loc["b", "avg_daily_68"], 200) and np.isclose(t.loc["b", "yoy_change_pct"], 10)
+    # S2 for comparison keeps the unpaired day, so 'a' looks like a drop
+    s2 = q2_yoy.yoy_table(q2_yoy.apply_scenario(_toy_rows(), "S2")).set_index("service")
+    assert s2.loc["a", "yoy_change_pct"] < 0
+
+
+def test_s3_on_real_data_pairs_every_service(clean_df):
+    out = q2_yoy.apply_scenario(q2_yoy.select_rows(clean_df), "S3")
+    assert not out["value"].isna().any() and not out["zero_long_run"].any()
+    md = out.assign(md=out["date"].dt.strftime("%m-%d")).groupby(["service", "year_be"])["md"].agg(frozenset).unstack()
+    assert (md[2568] == md[2569]).all()
+
+
+def test_s3_main_table_excludes_stopped_services(clean_df):
+    assert q2_yoy.MAIN_SCENARIO == "S3"
+    table = q2_yoy.yoy_table(q2_yoy.apply_scenario(q2_yoy.select_rows(clean_df), "S3"))
+    assert not {"รถหมวด 3", "รถหมวด 4"} & set(table["service"])
+    assert len(table) == 36 and table["yoy_change_pct"].notna().all()
+    assert (table["yoy_change_pct"] > -100).all()
+    # paired days -> the same coverage in both years
+    assert np.allclose(table["coverage_68"], table["coverage_69"])

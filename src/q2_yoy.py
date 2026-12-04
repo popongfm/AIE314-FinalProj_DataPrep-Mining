@@ -16,9 +16,11 @@ import prep
 OUTPUT_FILE = "q2_yoy_comparison.csv"
 SENSITIVITY_FILE = "q2_missing_sensitivity.csv"
 BASE_YEAR, NEW_YEAR = 2568, 2569
-# Main scenario for the headline numbers. S2 because a run of >= 7 zero days means the
-# agency stopped reporting, not that nobody travelled. Team to confirm at milestone M2.
-MAIN_SCENARIO = "S2"
+# Main scenario for the headline numbers (team decision: S3).
+# S3 = S2 (a run of >= 7 zero days means the agency stopped reporting, not that nobody
+# travelled) + paired days: a service is compared only on calendar days valid in BOTH years,
+# so a day missing in one year cannot pull that year's average up or down.
+MAIN_SCENARIO = "S3"
 
 # Ways of handling missing values / zeros. S1 is the reference; S5 shows what goes wrong.
 SCENARIOS = {

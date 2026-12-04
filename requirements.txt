@@ -1,6 +1,6 @@
 pandas>=2.2
 numpy>=1.26
-matplotlib>=3.8
+matplotlib>=3.11  # < 3.11 drops Thai tone marks in figures; needs Python >= 3.11
 seaborn>=0.13
 jupyterlab>=4.0
 nbconvert>=7.0
