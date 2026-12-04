@@ -9,6 +9,8 @@
 
 ## ติดตั้ง
 
+ต้องใช้ **Python 3.11 ขึ้นไป** เพราะ matplotlib ที่ต่ำกว่า 3.11 วาดวรรณยุกต์ภาษาไทยหาย (เช่น “อื่น” กลายเป็น “อืน”) ตรวจด้วย `python3 --version` ก่อนสร้าง venv
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
@@ -21,7 +23,7 @@ pip install -r requirements.txt
 
 ```bash
 python src/run_all.py --strict   # สร้าง prepared CSV 7 ไฟล์ + รูป 9 รูป (exit 0 = ครบ)
-pytest                           # 35 tests ต้องผ่านทั้งหมด
+pytest                           # 39 tests ต้องผ่านทั้งหมด
 ```
 
 **ดูผลพร้อมคำอธิบาย:** เปิด `jupyter lab` แล้วรันทีละ notebook ด้วย **Restart Kernel & Run All**
@@ -77,7 +79,7 @@ AIE314_Topic4/
 | `service_catalog.csv` | 01 | 1 บริการ (43 รายการ): หน่วย, ทิศ, ยอดรวม, เหตุผลที่ตัด | 1, 2, 3 |
 | `quality_log.csv` | 01 | 1 ปี: จำนวนแถว/ค่าว่าง/ค่าซ้ำ/ค่าศูนย์ ก่อน→หลัง | รายงานส่วนที่ 2 |
 | `q1_daily_features.csv` | 02 / `q1_weekday` | 1 บริการ × 1 วัน ปี 2568: วันในสัปดาห์, is_weekend, เดือน, dow_index (13,664 แถว) | 1 |
-| `q2_yoy_comparison.csv` | 03 / `q2_yoy` | 1 บริการ: ค่าเฉลี่ยต่อวัน 68/69, % และจำนวนที่เปลี่ยน, coverage, อันดับ (วิธีหลัก S2, 38 แถว) | 2 |
+| `q2_yoy_comparison.csv` | 03 / `q2_yoy` | 1 บริการ: ค่าเฉลี่ยต่อวัน 68/69, % และจำนวนที่เปลี่ยน, coverage, อันดับ (วิธีหลัก S3, 36 แถว — รถหมวด 3/4 ไม่อยู่ในตารางเพราะหยุดรายงาน เทียบไม่ได้) | 2 |
 | `q2_missing_sensitivity.csv` | 03 / `q2_yoy` | 1 บริการ × 1 วิธี (S1–S5): ตารางเดียวกับข้างบนต่อวิธี (191 แถว) | 2 |
 | `q3_international_monthly.csv` | 04 / `q3_intl` | 1 mode × 1 เดือน ปี 2568: ขาเข้า, ขาออก, net_flow, arr_dep_ratio, MoM %, mode_share (48 แถว) | 3 |
 

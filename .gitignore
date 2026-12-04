@@ -1,5 +1,21 @@
+# Python
 .venv/
+venv/
 __pycache__/
-.ipynb_checkpoints/
-.DS_Store
+*.py[cod]
 .pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets / local config
+.env
+.env.*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Office temp/lock files (created while a .docx/.xlsx/.pptx is open)
+~$*
+*.tmp
